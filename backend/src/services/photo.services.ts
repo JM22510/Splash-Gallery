@@ -54,3 +54,10 @@ export async function deleteForever(id: string): Promise<boolean> {
   await fs.unlink(path.join(uploadsDir, filename)).catch(() => {})
   return true
 }
+
+// Where the file is on disk, and the name the user should get when downloading
+export async function getDownload(id: string) {
+  const photo = await photoModel.findPhoto(id)
+  if (!photo) return null
+  return { filePath: path.join(uploadsDir, photo.filename), name: photo.originalName }
+}

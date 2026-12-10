@@ -24,7 +24,7 @@ export default function UploadButton({ onFiles }: Props) {
         <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-semibold text-ink"
+            className="flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-semibold text-ink transition duration-150 hover:brightness-110 active:scale-95"
         >
             <Plus size={18} aria-hidden />
             Upload

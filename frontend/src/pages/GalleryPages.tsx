@@ -29,7 +29,7 @@ export default function GalleryPage({ view }: { view: PhotoView }) {
     return (
         <>
         <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-3xl font-bold">{titles[view]}</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">{titles[view]}</h1>
             {view === 'all' && (
             <div className="ml-auto">
                 <UploadButton onFiles={upload} />

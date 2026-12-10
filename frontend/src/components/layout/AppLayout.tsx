@@ -1,13 +1,14 @@
-import { Outlet } from "react-router-dom";
-import Sidebar from "./Sidebar";
+import { Outlet } from 'react-router-dom'
+import Sidebar from './Sidebar.tsx'
 
 export default function AppLayout() {
     return (
-        <div className="flex min-h-screen flex-wrap">
-            <Sidebar/>
-            <main className="min-w-0 flex-[999_1_480px] px-77 py-6">
-                <Outlet/>
-            </main>
+        <div className="min-h-screen md:flex">
+        <Sidebar />
+        {/* pb-24 leaves room for the bottom bar on phones */}
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-7 md:py-6">
+            <Outlet />
+        </main>
         </div>
     )
 }

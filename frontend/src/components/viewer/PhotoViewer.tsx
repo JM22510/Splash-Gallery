@@ -1,6 +1,6 @@
-import { ChevronLeft, ChevronRight, Heart, RotateCcw, Trash2, X } from 'lucide-react'
-import { useEffect } from 'react'
-import { photoSrc } from '../../api/photos.ts'
+import { ChevronLeft, ChevronRight, Download, Heart, RotateCcw, Trash2, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { downloadUrl, photoSrc } from '../../api/photos.ts'
 import type { Photo, PhotoView } from '../../types/photo.ts'
 
 type Props = {
@@ -15,11 +15,14 @@ type Props = {
     onDeleteForever: () => void
 }
 
-const iconButton = 'flex size-11 items-center justify-center rounded-full hover:bg-white/15'
+const iconButton = 'flex size-11 items-center justify-center rounded-full transition-colors duration-200 hover:bg-white/15 active:bg-white/25'
+const arrowButton = `${iconButton} absolute bg-black/40`
 
 export default function PhotoViewer({
     photo, view, onClose, onPrev, onNext, onFavorite, onTrash, onRestore, onDeleteForever,
 }: Props) {
+    const touchStartX = useRef<number | null>(null)
+
   // Keyboard: Esc closes, arrow keys move between photos
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -31,15 +34,32 @@ export default function PhotoViewer({
         return () => window.removeEventListener('keydown', onKeyDown)
     }, [onClose, onPrev, onNext])
 
+    // Stop the page behind the viewer from scrolling while it is open
+    useEffect(() => {
+        const previous = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        return () => {
+        document.body.style.overflow = previous
+        }
+    }, [])
+
     const takenOn = new Date(photo.takenAt).toLocaleDateString('en-US', { dateStyle: 'long' })
 
     return (
-        <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-50 flex flex-col bg-black/95">
+        <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Photo viewer"
+        className="fixed inset-0 z-50 flex flex-col bg-black pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] motion-safe:animate-fade-in"
+        >
         <div className="flex items-center justify-between p-3">
             <button type="button" onClick={onClose} aria-label="Close" className={iconButton}>
             <X size={22} />
             </button>
             <div className="flex gap-1">
+            <a href={downloadUrl(photo)} aria-label="Download original" className={iconButton}>
+                <Download size={22} />
+            </a>
             {view === 'trash' ? (
                 <>
                 <button type="button" onClick={onRestore} aria-label="Restore" className={iconButton}>
@@ -74,21 +94,40 @@ export default function PhotoViewer({
             </div>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-14">
-            <img src={photoSrc(photo)} alt={photo.originalName} className="max-h-full max-w-full object-contain" />
+        {/* Swipe left or right on a touch screen to change photo */}
+        <div
+            className="relative flex min-h-0 flex-1 items-center justify-center sm:px-14"
+            onTouchStart={(event) => {
+            touchStartX.current = event.touches.item(0)?.clientX ?? null
+            }}
+            onTouchEnd={(event) => {
+            const startX = touchStartX.current
+            const endX = event.changedTouches.item(0)?.clientX
+            touchStartX.current = null
+            if (startX === null || endX === undefined) return
+            if (endX - startX > 60) onPrev?.()
+            if (endX - startX < -60) onNext?.()
+            }}
+        >
+            <img
+                key={photo.id}
+                src={photoSrc(photo)}
+                alt={photo.originalName}
+                className="max-h-full max-w-full object-contain motion-safe:animate-fade-in"
+            />
             {onPrev && (
-            <button type="button" onClick={onPrev} aria-label="Previous photo" className={`${iconButton} absolute left-2`}>
+            <button type="button" onClick={onPrev} aria-label="Previous photo" className={`${arrowButton} left-2`}>
                 <ChevronLeft size={26} />
             </button>
             )}
             {onNext && (
-            <button type="button" onClick={onNext} aria-label="Next photo" className={`${iconButton} absolute right-2`}>
+            <button type="button" onClick={onNext} aria-label="Next photo" className={`${arrowButton} right-2`}>
                 <ChevronRight size={26} />
             </button>
             )}
         </div>
 
-        <p className="p-4 text-center text-sm opacity-75">
+        <p className="truncate p-4 text-center text-sm opacity-75">
             {photo.originalName} · {takenOn}
         </p>
         </div>

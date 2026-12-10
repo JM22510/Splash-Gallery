@@ -10,5 +10,6 @@ router.patch('/:id/favorite', photos.setFavorite)
 router.delete('/:id', photos.moveToTrash)
 router.patch('/:id/restore', photos.restorePhoto)
 router.delete('/"id/permanent', photos.deleteForever)
+router.get('/:id/download', photos.downloadPhoto)
 
 export default router

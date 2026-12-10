@@ -37,3 +37,8 @@ export function restorePhoto(id: string) {
 export function deleteForever(id: string) {
     return request<{ ok: boolean }>(`/api/photos/${id}/permanent`, { method: 'DELETE' })
 }
+
+// A plain link to this address makes the browser save the original file
+export function downloadUrl(photo: Photo) {
+    return `${API_URL}/api/photos/${photo.id}/download`
+}

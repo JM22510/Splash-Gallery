@@ -79,6 +79,12 @@ export function updateFavorite(id: string, isFavorite: boolean) {
   return update(id, { is_favorite: isFavorite })
 }
 
+export async function findPhoto(id: string): Promise<Photo | null> {
+  const { data, error } = await supabase.from('photos').select('*').eq('id', id).maybeSingle()
+  if (error) throw error
+  return data ? toPhoto(data as PhotoRow) : null
+}
+
 export function updateDeletedAt(id: string, deletedAt: Date | null) {
   return update(id, { deleted_at: deletedAt ? deletedAt.toISOString() : null })
 }
